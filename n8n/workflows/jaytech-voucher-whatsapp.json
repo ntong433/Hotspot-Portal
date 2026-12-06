@@ -1,0 +1,125 @@
+{
+  "name": "JayTech - Send Generated Voucher via WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WhatsApp setup required\n1. Open **Send voucher on WhatsApp**.\n2. Create/select a **WhatsApp Business Cloud API** credential (Access Token + Business Account ID).\n3. Replace the Sender Phone Number ID placeholder.\n4. Save, then activate this workflow.\n\nExecution data saving is disabled because voucher passwords pass through this workflow.",
+        "height": 260,
+        "width": 420,
+        "color": 5
+      },
+      "id": "c7f335b4-a122-437f-a9b7-922ae0c2f41a",
+      "name": "Setup instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "replace-with-generated-voucher-path",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d42bfb4f-1e2e-4d22-b11c-c31d098d460a",
+      "name": "Voucher ready webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -560,
+        0
+      ],
+      "webhookId": "4f046eaf-6539-48df-bb92-cefa00a83eb4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst body = input.body ?? input;\nif (body.eventType !== 'voucher.ready') throw new Error('Unsupported event type');\nif (!/^voucher-whatsapp:[A-Za-z0-9_-]+:initial$/.test(String(body.deliveryKey ?? ''))) throw new Error('Invalid delivery key');\nconst recipientPhone = String(body.recipientPhone ?? '').replace(/\\D/g, '');\nif (!/^234[789][01]\\d{8}$/.test(recipientPhone)) throw new Error('Invalid Nigerian WhatsApp number');\nconst messageText = String(body.messageText ?? '');\nif (messageText.length < 20 || messageText.length > 4096) throw new Error('Invalid voucher message');\nreturn [{ json: { deliveryKey: String(body.deliveryKey), recipientPhone, messageText } }];"
+      },
+      "id": "5ed77eb1-40b6-47d2-a1f8-5dd7b2b834fe",
+      "name": "Validate voucher payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "REPLACE_WITH_SENDER_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $json.recipientPhone }}",
+        "messageType": "text",
+        "textBody": "={{ $json.messageText }}",
+        "additionalFields": {}
+      },
+      "id": "a54f1767-ec03-48b8-92be-dfcc734ca384",
+      "name": "Send voucher on WhatsApp",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -60,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, deliveryKey: $('Validate voucher payload').item.json.deliveryKey, messageId: $json.messages?.[0]?.id ?? null } }}",
+        "options": {}
+      },
+      "id": "83953d31-6651-47e9-94b4-5f4fb1f2df5a",
+      "name": "Confirm delivery",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        200,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Voucher ready webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate voucher payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate voucher payload": {
+      "main": [
+        [
+          {
+            "node": "Send voucher on WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send voucher on WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Confirm delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

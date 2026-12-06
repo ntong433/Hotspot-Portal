@@ -1,0 +1,14 @@
+portal.example.com {
+	encode zstd gzip
+
+	@blocked_admin {
+		path /admin*
+		not remote_ip 100.64.0.0/10 127.0.0.1/32 ::1/128
+	}
+	respond @blocked_admin "Admin access requires the private Tailscale network." 403
+
+	reverse_proxy 127.0.0.1:8081 {
+		header_up X-Real-IP {remote_host}
+		flush_interval -1
+	}
+}

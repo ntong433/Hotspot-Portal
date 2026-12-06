@@ -1,0 +1,46 @@
+# Dependencies & build outputs
+node_modules
+.next
+.next.*/
+coverage
+tsconfig.tsbuildinfo
+*.log
+*.tgz
+
+# Local environment files (never commit secrets)
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Generated Prisma client (recreated via `npx prisma generate`)
+/src/generated/prisma
+
+# Local database & backup dumps (never ignore Prisma migration SQL)
+prisma/dev.db
+/*.sql
+backup-*.sql
+*.sql.gz
+*.age
+*.gpg
+*.sha256
+!prisma/migrations/**/*.sql
+
+# Local private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tool / AI editor / cloud credential directories
+.aws/
+.codex/
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
+
+# OS clutter
+.DS_Store
+Thumbs.db
+Desktop.ini

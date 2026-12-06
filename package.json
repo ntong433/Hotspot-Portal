@@ -1,0 +1,58 @@
+{
+  "name": "jaytech-isp-manager",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "next dev -p 8081",
+    "build": "prisma generate && next build && mkdir -p .next/standalone/.next && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
+    "start": "next start -p 8081",
+    "worker": "tsx src/worker/cli.ts",
+    "worker:watch": "tsx watch src/worker/cli.ts",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@adminlte/react": "0.7.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bcryptjs": "3.0.2",
+    "bootstrap": "5.3.8",
+    "bootstrap-icons": "1.13.1",
+    "jose": "6.1.0",
+    "leaflet": "^1.9.4",
+    "net-snmp": "^3.29.3",
+    "next": "^16.5.0",
+    "nodemailer": "10.2.0",
+    "pg": "8.16.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "server-only": "0.0.1",
+    "sharp": "^0.35.5",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "2.4.6",
+    "@types/leaflet": "^1.9.22",
+    "@types/node": "20.19.22",
+    "@types/pg": "8.15.5",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "eslint": "9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "prisma": "7.10.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,28 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AppContent, Card } from "@/components/ui/admin-primitives";
+import { disconnectWirelessClient } from "@/actions/routers";
+import { StatusPill } from "@/components/status-pill";
+import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { formatBytes } from "@/lib/format";
+
+type ClientMetric = Record<string, unknown> & { id?: string; macAddress?: string; interface?: string; ssid?: string; authorized?: boolean; signal?: number; txRate?: string; rxRate?: string; txBytes?: string; rxBytes?: string; uptime?: string; lastActivity?: string; authType?: string };
+
+export default async function WirelessClientPage({ params }: { params: Promise<{ deviceId: string; mac: string }> }) {
+  const admin = await requireAdmin();
+  const { deviceId, mac } = await params;
+  const device = await db.networkDevice.findFirst({ where: { id: deviceId, tenantId: admin.tenantId }, include: { router: { include: { metricSamples: { orderBy: { capturedAt: "desc" }, take: 120 } } }, site: true } });
+  if (!device?.router) notFound();
+  const normalized = normalizeMac(mac);
+  const samples = device.router.metricSamples;
+  const client = (Array.isArray(samples[0]?.clientMetrics) ? samples[0].clientMetrics as ClientMetric[] : []).find((item) => normalizeMac(String(item.macAddress ?? "")) === normalized);
+  if (!client) notFound();
+  const session = await db.hotspotSession.findFirst({ where: { tenantId: admin.tenantId, routerId: device.router.id, active: true, macAddress: { equals: mac, mode: "insensitive" } }, include: { subscription: { include: { customer: true, plan: true, voucher: true } } }, orderBy: { observedAt: "desc" } });
+  const history = samples.flatMap((sample) => { const found = (Array.isArray(sample.clientMetrics) ? sample.clientMetrics as ClientMetric[] : []).find((item) => normalizeMac(String(item.macAddress ?? "")) === normalized); return found ? [{ capturedAt: sample.capturedAt, signal: found.signal }] : []; });
+  return <AppContent title={`Wireless client ${mac}`} breadcrumbs={[{ label: "Routers", href: "/admin/routers" }, { label: "Sector Monitor", href: `/admin/network/devices/${device.id}/sector-monitor` }, { label: mac }]}><div className="d-flex gap-2 mb-4"><StatusPill value={client.authorized ? "AUTHORIZED" : "ASSOCIATED"} /><span className="badge text-bg-light border">{client.interface ? String(client.interface) : "Unknown radio"}</span></div><div className="row g-4"><div className="col-lg-7"><Card title="Live association" theme="primary"><dl className="row mb-0"><Row label="MAC address" value={mac} /><Row label="IP address" value={session?.ipAddress} /><Row label="SSID" value={String(client.ssid ?? "N/A")} /><Row label="Radio" value={String(client.interface ?? "N/A")} /><Row label="Authentication" value={String(client.authType ?? "N/A")} /><Row label="Signal" value={client.signal == null ? "N/A" : `${client.signal} dBm`} /><Row label="TX / RX rate" value={`${client.txRate ?? "N/A"} / ${client.rxRate ?? "N/A"}`} /><Row label="Connection uptime" value={String(client.uptime ?? "N/A")} /><Row label="Last activity" value={String(client.lastActivity ?? "N/A")} /><Row label="Traffic" value={`${byteValue(client.txBytes)} TX / ${byteValue(client.rxBytes)} RX`} /></dl></Card><Card title="Persisted signal samples" theme="info"><div className="table-responsive"><table className="table table-sm"><thead><tr><th>Observed</th><th>Signal</th></tr></thead><tbody>{history.slice(0, 30).map((item) => <tr key={item.capturedAt.toISOString()}><td>{item.capturedAt.toLocaleString("en-NG")}</td><td>{item.signal == null ? "N/A" : `${item.signal} dBm`}</td></tr>)}</tbody></table></div></Card></div><div className="col-lg-5"><Card title="Customer assignment" theme="success">{session?.subscription ? <dl className="row mb-0"><Row label="Customer" value={`${session.subscription.customer.firstName} ${session.subscription.customer.lastName}`} /><Row label="Plan" value={session.subscription.plan.name} /><Row label="Voucher" value={session.subscription.voucher.username} /><Row label="Usage" value={`${formatBytes(session.subscription.usedBytes)} / ${formatBytes(session.subscription.quotaBytes)}`} /><Row label="HotSpot" value="Authenticated" /></dl> : <p className="text-secondary mb-0">No active HotSpot session maps this MAC address to a customer subscription.</p>}</Card><Card title="Disconnect client" theme="danger"><p className="small">This removes the live WiFi registration and forces reassociation. It does not cancel the customer subscription.</p><form action={disconnectWirelessClient}><input type="hidden" name="deviceId" value={device.id} /><input type="hidden" name="clientId" value={String(client.id ?? "")} /><input type="hidden" name="macAddress" value={mac} /><div className="form-check mb-3"><input className="form-check-input" type="checkbox" id="confirm-disconnect" name="confirmed" required /><label className="form-check-label" htmlFor="confirm-disconnect">I confirm this disruptive action.</label></div><button className="btn btn-outline-danger" type="submit" disabled={!client.id}>Disconnect wireless client</button></form></Card><Link href={`/admin/network/devices/${device.id}/sector-monitor`} className="btn btn-link">← Back to sector monitor</Link></div></div></AppContent>;
+}
+
+function Row({ label, value }: { label: string; value?: string | null }) { return <><dt className="col-5">{label}</dt><dd className="col-7">{value || "N/A"}</dd></>; }
+function normalizeMac(value: string) { return value.replace(/[^a-f0-9]/gi, "").toLowerCase(); }
+function byteValue(value: unknown) { try { return formatBytes(BigInt(String(value ?? 0))); } catch { return "N/A"; } }

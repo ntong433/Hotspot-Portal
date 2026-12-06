@@ -1,0 +1,131 @@
+/* ==========================================================================
+   JayTech Design System — Centralized Semantic & Structural Tokens
+   Restrained enterprise palette · WCAG 2.1 AA contrast · Tenant-override ready
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-ui: var(--font-sans), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-code: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Fluid restrained heading & body scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 0.9375rem;  /* 15px */
+  --text-lg: 1.0625rem;    /* 17px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: clamp(1.375rem, 2vw, 1.625rem);
+  --text-3xl: clamp(1.75rem, 2.8vw, 2.25rem);
+  --text-hero: clamp(2rem, 3.6vw, 3rem);
+
+  /* Brand tokens (tenant-overridable via CSS variables) */
+  --brand-primary: #0f4c81;
+  --brand-primary-hover: #0a3963;
+  --brand-primary-active: #082d4f;
+  --brand-accent: #0d7a99;
+  --brand-tint: #eef5fb;
+  --brand-tint-border: #c5dcf0;
+  --brand-ink: #0c192c;
+  --brand-ink-subtle: #162942;
+
+  /* Neutral surface hierarchy */
+  --bg-canvas: #f5f7fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f0f3f7;
+  --bg-elevated: #ffffff;
+  --bg-hover: #f8fafc;
+  --bg-code: #0f1b2d;
+
+  /* Hairline borders */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-focus: #0f4c81;
+
+  /* Text hierarchy (WCAG AA+ on #ffffff and #f5f7fa) */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-inverse: #f8fafc;
+  --text-inverse-muted: #cbd5e1;
+
+  /* Semantic status palette (accessible foreground, soft bg, subtle border) */
+  --status-success-fg: #0f5132;
+  --status-success-bg: #e7f6ee;
+  --status-success-border: #b6e2cb;
+
+  --status-warning-fg: #7a4b00;
+  --status-warning-bg: #fef5e3;
+  --status-warning-border: #f3d59c;
+
+  --status-danger-fg: #991b1b;
+  --status-danger-bg: #fef2f2;
+  --status-danger-border: #fecaca;
+
+  --status-info-fg: #0b4f6c;
+  --status-info-bg: #e8f4fa;
+  --status-info-border: #b8ddf0;
+
+  --status-neutral-fg: #334155;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-border: #cbd5e1;
+
+  /* Restrained geometry (4px - 10px max; zero pill buttons or 24px bubbles) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+
+  /* Tight elevation hierarchy */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-modal: 0 16px 36px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Layout dimensions */
+  --container-max: 1180px;
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 68px;
+  --topbar-height: 58px;
+
+  /* Motion tokens */
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--brand-primary);
+
+  /* Bootstrap 5 semantic token harmonization */
+  --bs-font-sans-serif: var(--font-ui);
+  --bs-font-monospace: var(--font-code);
+  --bs-body-font-family: var(--font-ui);
+  --bs-body-font-size: var(--text-base);
+  --bs-body-color: var(--text-primary);
+  --bs-body-bg: var(--bg-canvas);
+  --bs-primary: var(--brand-primary);
+  --bs-primary-rgb: 15, 76, 129;
+  --bs-secondary: var(--text-secondary);
+  --bs-success: #157347;
+  --bs-warning: #b45309;
+  --bs-danger: #b91c1c;
+  --bs-info: var(--brand-accent);
+  --bs-border-color: var(--border-subtle);
+  --bs-border-radius: var(--radius-sm);
+  --bs-border-radius-sm: var(--radius-xs);
+  --bs-border-radius-lg: var(--radius-md);
+  --bs-link-color: var(--brand-primary);
+  --bs-link-hover-color: var(--brand-primary-hover);
+}

@@ -1,0 +1,2126 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RouterStatus {
+  PENDING
+  ONLINE
+  OFFLINE
+  DEGRADED
+}
+
+enum ChangePlanStatus {
+  DRAFT
+  APPROVED
+  APPLYING
+  APPLIED
+  FAILED
+  ROLLED_BACK
+}
+
+enum CustomerStatus {
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID_PENDING_PROVISIONING
+  PROVISIONING
+  FULFILLED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  INITIALIZED
+  PENDING
+  SUCCESS
+  FAILED
+  ABANDONED
+  REVERSED
+  REFUNDED
+}
+
+enum VoucherStatus {
+  PENDING
+  PROVISIONING
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+  FAILED
+  REVOKED
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+  CANCELLED
+}
+
+enum TrialStatus {
+  ELIGIBLE
+  ACTIVE
+  EXPIRED
+  BLOCKED
+  CONVERTED
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  DEAD
+}
+
+enum JobType {
+  PROVISION_VOUCHER
+  PROVISION_ADMIN_VOUCHER
+  REVOKE_ORDER_ACCESS
+  SEND_VOUCHER_EMAIL
+  SEND_VOUCHER_WHATSAPP
+  SEND_VOUCHER_SMS
+  VERIFY_PAYMENT
+  SYNC_ROUTER
+  SYNC_MONITORING
+  SYNC_USAGE
+  RECONCILE_EXPIRY
+  BACKUP_ROUTER
+  APPLY_CHANGE_PLAN
+  VERIFY_ROUTER_ONBOARDING
+  CONNECTOR_COMMAND
+  APPLY_COMPENSATION
+  SYNC_SNMP_DEVICES
+  SYNC_CONTROLLER
+}
+
+enum OutageCategory {
+  POWER_FAILURE
+  ROUTER_OFFLINE
+  INTERNET_UPLINK_FAILURE
+  HOTSPOT_SERVICE_FAILURE
+  PLANNED_MAINTENANCE
+  OTHER_SERVICE_INTERRUPTION
+}
+
+enum OutageClassification {
+  ROUTER_UNAVAILABLE
+  UPSTREAM_INTERNET_UNAVAILABLE
+  HOTSPOT_UNAVAILABLE
+  CONNECTOR_UNAVAILABLE
+  UNKNOWN
+}
+
+enum OutageStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  APPROVED
+  OPEN
+  RESTORED
+  VERIFIED
+  CANCELLED
+}
+
+enum OutageConfidence {
+  LOW
+  MEDIUM
+  HIGH
+  VERIFIED
+}
+
+enum CompensationStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  APPROVED
+  PENDING_ROUTER_SYNCHRONIZATION
+  APPLYING
+  APPLIED
+  VERIFICATION_FAILED
+  RETRY_REQUIRED
+  CANCELLED
+  REVERSED
+}
+
+enum CompensationSource {
+  MANUAL
+  OUTAGE_POLICY
+  AUTOMATIC_RECOMMENDATION
+}
+
+enum EmailDeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+enum WhatsAppDeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+enum SmsDeliveryStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+  SMS
+}
+
+enum NotificationProvider {
+  SMTP
+  RESEND
+  N8N_WHATSAPP
+  META_CLOUD_API
+  TERMII_SMS
+  TWILIO_SMS
+}
+
+enum PlatformRole {
+  SUPER_ADMIN
+  SUPPORT
+  BILLING
+  READ_ONLY
+}
+
+enum TenantRole {
+  OWNER
+  ADMINISTRATOR
+  NETWORK_ENGINEER
+  BILLING_FINANCE
+  CUSTOMER_SUPPORT
+  READ_ONLY
+}
+
+enum TenantStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum DeploymentMode {
+  CLOUD_SAAS
+  PRIVATE_SELF_HOSTED
+}
+
+enum ServiceType {
+  HOTSPOT
+  PPPOE
+}
+
+enum DeviceType {
+  ROUTER
+  SWITCH
+  ACCESS_POINT
+  CPE
+  ONU_ONT
+  CONTROLLER
+}
+
+enum DeviceRoleKind {
+  ROUTER
+  INTERNET_GATEWAY
+  ACCESS_POINT
+  SECTOR_ACCESS_POINT
+  HOTSPOT_GATEWAY
+  CAPTIVE_PORTAL_HOST
+  PPPOE_GATEWAY
+  BANDWIDTH_ENFORCER
+  MONITORING_TARGET
+  SWITCH
+  CPE
+  ONU_ONT
+  CONTROLLER
+}
+
+enum DeviceCapabilityStatus {
+  SUPPORTED
+  DETECTED
+  CONFIGURED
+  OPERATIONAL
+  REQUIRES_SETUP
+  VERIFICATION_PENDING
+  TEMPORARILY_UNREACHABLE
+  PERMISSION_RESTRICTED
+  IMPLEMENTATION_PENDING
+  DEGRADED
+  FAILED
+  UNSUPPORTED
+}
+
+enum ActivationCheckStatus {
+  NOT_CONFIGURED
+  CONFIGURATION_REQUIRED
+  CONFIGURED
+  VERIFICATION_PENDING
+  OPERATIONAL_TEST_VERIFIED
+  PRODUCTION_READY
+  DEGRADED
+  FAILED
+  UNSUPPORTED
+}
+
+enum PortalTemplateVersionStatus {
+  DRAFT
+  VALIDATED
+  READY_FOR_DEPLOYMENT
+  DEPLOYED
+  SUPERSEDED
+  ROLLED_BACK
+  FAILED
+}
+
+enum DeviceRole {
+  GATEWAY_STANDALONE
+  GATEWAY_COMPOSITE
+  SWITCH
+  ACCESS_POINT
+  CPE_BRIDGE
+  CPE_PPPOE
+}
+
+enum DeviceCapability {
+  HOTSPOT_GATEWAY
+  WIRELESS_RADIO
+  SECTOR_MONITOR
+  PPPOE_SERVER
+  DHCP_ARP
+  CHANGE_PLANS
+  L2_SWITCH
+  POE_PORTS
+  WIRELESS_AP
+  BRIDGE_CPE
+  PPPOE_CPE
+  SNMP_POLL
+  CONTROLLER_SYNC
+}
+
+enum DeviceVendor {
+  MIKROTIK
+  TPLINK_OMADA
+  TPLINK_PHAROS
+  GRANDSTREAM_GWN
+  UBIQUITI
+  UNIFI
+  TP_LINK_OMADA
+  GENERIC
+  GENERIC_SNMP
+  GENERIC_RADIUS
+}
+
+enum CpeDiscoverySource {
+  PPPOE_ACTIVE
+  WIRELESS_REG
+  BRIDGE_HOST
+  LLDP_NEIGHBOR
+  ARP
+}
+
+enum ControllerType {
+  OMADA_OPENAPI
+  GWN_CLOUD
+  GWN_MANAGER
+}
+
+enum ControllerAuthMode {
+  API_KEY
+  OAUTH_CLIENT_CREDENTIALS
+  APP_ID_SECRET
+}
+
+enum ConnectorStatus {
+  PENDING
+  ONLINE
+  OFFLINE
+  REVOKED
+}
+
+enum OnboardingMethod {
+  ROUTEROS_SCRIPT
+  EXISTING_API_CREDENTIALS
+}
+
+enum OnboardingStatus {
+  DRAFT
+  PREFLIGHT_BLOCKED
+  SCRIPT_READY
+  AWAITING_IMPORT
+  VERIFYING
+  CONNECTED
+  FAILED
+}
+
+enum RouterCredentialPurpose {
+  DISCOVERY
+  PROVISIONING
+}
+
+enum RouterServiceIntent {
+  HOTSPOT
+  PPPOE
+  COMBINED
+}
+
+enum CpeAdoptionMethod {
+  TR069_CWMP
+  TR369_USP
+  VENDOR_CONTROLLER
+  DIRECT_API
+  DIRECT_SSH
+}
+
+enum AdoptionStatus {
+  PENDING
+  DISCOVERING
+  VALIDATING
+  READY_FOR_REVIEW
+  APPLYING
+  DISCOVERED
+  PENDING_ADOPTION
+  ADOPTED
+  IGNORED
+  FAILED
+  CANCELLED
+}
+
+enum SaasSubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELLED
+}
+
+enum SaasInvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+}
+
+enum PlanDurationUnit {
+  MINUTES
+  HOURS
+  DAYS
+  WEEKS
+  MONTHS
+}
+
+enum PlanTimeLimitType {
+  ELAPSED_VALIDITY
+  ACCUMULATED_ONLINE_TIME
+}
+
+enum PlanActivationPolicy {
+  FIRST_LOGIN
+  UPON_PURCHASE
+}
+
+enum PlanCategory {
+  HOURLY
+  DAILY
+  WEEKLY
+  MONTHLY
+  DATA_ONLY
+  CUSTOM
+}
+
+model Tenant {
+  id                     String                         @id @default(cuid())
+  slug                   String                         @unique
+  name                   String
+  legalName              String?
+  status                 TenantStatus                   @default(TRIAL)
+  deploymentMode         DeploymentMode                 @default(CLOUD_SAAS)
+  trialEndsAt            DateTime?
+  suspendedAt            DateTime?
+  supportEmail           String?
+  supportPhone           String?
+  primaryColor           String                         @default("#0d6efd")
+  logoUrl                String?
+  featureEntitlements    Json                           @default("{}")
+  usageLimits            Json                           @default("{}")
+  createdAt              DateTime                       @default(now())
+  updatedAt              DateTime                       @updatedAt
+  memberships            TenantMembership[]
+  adminSessions          AdminSession[]
+  sites                  Site[]
+  connectors             SiteConnector[]
+  networkDevices         NetworkDevice[]
+  deviceTelemetrySamples DeviceTelemetrySample[]
+  routers                Router[]
+  routerInterfaces       RouterInterface[]
+  routerSnapshots        RouterSnapshot[]
+  routerBackups          RouterBackup[]
+  routerChangePlans      RouterChangePlan[]
+  routerChangeItems      RouterChangeItem[]
+  routerOnboardings      RouterOnboarding[]
+  onboardingScripts      RouterOnboardingScript[]
+  routerCredentials      RouterCredential[]
+  customers              Customer[]
+  customerSessions       CustomerSession[]
+  plans                  Plan[]
+  orders                 Order[]
+  payments               Payment[]
+  paystackEvents         PaystackEvent[]
+  vouchers               Voucher[]
+  subscriptions          Subscription[]
+  subscriptionRenewals   SubscriptionRenewal[]
+  hotspotSessions        HotspotSession[]
+  usageSnapshots         UsageSnapshot[]
+  trialAccounts          TrialAccount[]
+  audits                 AuditLog[]
+  settings               SystemSetting[]
+  jobs                   Job[]
+  paymentCredentials     TenantPaymentCredential[]
+  emailCredentials            TenantEmailCredential[]
+  emailDeliveries             EmailDelivery[]
+  whatsAppDeliveries          WhatsAppDelivery[]
+  smsDeliveries               SmsDelivery[]
+  notificationProviderConfigs NotificationProviderConfig[]
+  networkControllers          NetworkController[]
+  cpeAdoptionCandidates       CpeAdoptionCandidate[]
+  routerMetricSamples    RouterMetricSample[]
+  saasSubscriptions      SaasSubscription[]
+  saasInvoices           SaasInvoice[]
+  saasPayments           SaasPayment[]
+  radiusNas              RadiusNas[]
+  pppoeAccounts          PppoeAccount[]
+  cpeDevices             CpeDevice[]
+  cpeAdoptions           CpeAdoption[]
+  deviceRoles            DeviceRoleAssignment[]
+  deviceCapabilities     DeviceCapabilityState[]
+  activationChecks       DeviceActivationCheck[]
+  portalTemplates        CaptivePortalTemplate[]
+  portalVersions         CaptivePortalTemplateVersion[]
+  voucherBatches         VoucherBatch[]
+  outageIncidents        OutageIncident[]
+  outageMonitorStates    OutageMonitorState[]
+  compensationOperations CompensationOperation[]
+  compensationItems      CompensationItem[]
+  rfInstallations        RfInstallation[]
+  rfBandProfiles         RfBandProfile[]
+  rfLandmarks            RfLandmark[]
+  rfObstructions         RfObstruction[]
+  rfSurveyMeasurements   RfSurveyMeasurement[]
+  rfInstallationHistory  RfInstallationHistory[]
+
+  @@index([status])
+}
+
+model TenantMembership {
+  id        String     @id @default(cuid())
+  tenantId  String
+  adminId   String
+  role      TenantRole
+  active    Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  admin     Admin      @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, adminId])
+  @@index([adminId, active])
+}
+
+model Site {
+  id                     String                  @id @default(cuid())
+  tenantId               String
+  name                   String
+  code                   String
+  description            String?
+  address                String?
+  timezone               String                  @default("Africa/Lagos")
+  latitude               Decimal?                @db.Decimal(9, 6)
+  longitude              Decimal?                @db.Decimal(9, 6)
+  managementCidrs        String[]
+  active                 Boolean                 @default(true)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  tenant                 Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  connectors             SiteConnector[]
+  networkDevices         NetworkDevice[]
+  routers                Router[]
+  onboardings            RouterOnboarding[]
+  radiusNas              RadiusNas[]
+  pppoeAccounts          PppoeAccount[]
+  cpeDevices             CpeDevice[]
+  cpeAdoptions           CpeAdoption[]
+  cpeAdoptionCandidates  CpeAdoptionCandidate[]
+  networkControllers     NetworkController[]
+  customers              Customer[]
+  plans                  Plan[]
+  voucherBatches         VoucherBatch[]
+  outageIncidents        OutageIncident[]
+  compensationOperations CompensationOperation[]
+  rfInstallations        RfInstallation[]
+  rfLandmarks            RfLandmark[]
+  rfObstructions         RfObstruction[]
+  rfSurveyMeasurements   RfSurveyMeasurement[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, active])
+}
+
+model SiteConnector {
+  id                  String             @id @default(cuid())
+  tenantId            String
+  siteId              String
+  name                String
+  status              ConnectorStatus    @default(PENDING)
+  tokenHash           String?            @unique
+  certificateSubject  String?
+  version             String?
+  capabilities        Json               @default("[]")
+  lastHeartbeatAt     DateTime?
+  lastRemoteAddress   String?
+  credentialRotatedAt DateTime?
+  revokedAt           DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  tenant              Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                Site               @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  devices             NetworkDevice[]
+  onboardings         RouterOnboarding[]
+  jobs                Job[]
+
+  @@unique([tenantId, siteId, name])
+  @@index([tenantId, status])
+}
+
+model NetworkDevice {
+  id                     String                  @id @default(cuid())
+  tenantId               String
+  siteId                 String
+  connectorId            String?
+  controllerId           String?
+  parentDeviceId         String?
+  uplinkPort             String?
+  name                   String
+  type                   DeviceType
+  deviceRole             DeviceRole              @default(GATEWAY_COMPOSITE)
+  vendor                 DeviceVendor
+  vendorType             DeviceVendor            @default(MIKROTIK)
+  model                  String?
+  serialNumber           String?
+  macAddress             String?
+  managementIp           String?
+  managementAddress      String?
+  managementProtocol     String?
+  firmwareVersion        String?
+  operatingState         RouterStatus            @default(PENDING)
+  adoptionStatus         AdoptionStatus          @default(ADOPTED)
+  snmpVersion            String?
+  encryptedSnmpAuth      String?
+  capabilities           Json                    @default("[]")
+  deviceCapabilities     DeviceCapability[]      @default([])
+  limitations            Json                    @default("[]")
+  lastSeenAt             DateTime?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  tenant                 Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                   Site                    @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  connector              SiteConnector?          @relation(fields: [connectorId], references: [id], onDelete: SetNull)
+  controller             NetworkController?      @relation(fields: [controllerId], references: [id], onDelete: SetNull)
+  parentDevice           NetworkDevice?          @relation("DeviceHierarchy", fields: [parentDeviceId], references: [id], onDelete: SetNull)
+  childDevices           NetworkDevice[]         @relation("DeviceHierarchy")
+  router                 Router?
+  cpe                    CpeDevice?
+  pppoeAccounts          PppoeAccount[]          @relation("PppoeCpeDevice")
+  adoptedFromCandidates  CpeAdoptionCandidate[]  @relation("CandidateAdoptedDevice")
+  roleAssignments        DeviceRoleAssignment[]
+  capabilityStates       DeviceCapabilityState[]
+  activationChecks       DeviceActivationCheck[]
+  portalTemplates        CaptivePortalTemplate[]
+  rfInstallations        RfInstallation[]
+  telemetrySamples       DeviceTelemetrySample[]
+
+  @@unique([tenantId, serialNumber])
+  @@index([tenantId, siteId, type])
+  @@index([tenantId, siteId, deviceRole])
+  @@index([tenantId, operatingState])
+  @@index([parentDeviceId])
+  @@index([controllerId])
+}
+
+model NetworkController {
+  id                   String             @id @default(cuid())
+  tenantId             String
+  siteId               String?
+  name                 String
+  controllerType       ControllerType
+  baseUrl              String
+  externalOrgId        String?
+  authMode             ControllerAuthMode
+  encryptedCredentials String
+  status               RouterStatus       @default(PENDING)
+  lastSyncAt           DateTime?
+  lastError            String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  tenant               Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                 Site?              @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  devices              NetworkDevice[]
+  routers              Router[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId, controllerType, status])
+}
+
+model DeviceRoleAssignment {
+  id         String                 @id @default(cuid())
+  tenantId   String
+  deviceId   String
+  role       DeviceRoleKind
+  status     DeviceCapabilityStatus
+  source     String
+  evidence   Json                   @default("{}")
+  detectedAt DateTime               @default(now())
+  verifiedAt DateTime?
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+  tenant     Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  device     NetworkDevice          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, role])
+  @@index([tenantId, role, status])
+}
+
+model DeviceCapabilityState {
+  id          String                 @id @default(cuid())
+  tenantId    String
+  deviceId    String
+  capability  String
+  status      DeviceCapabilityStatus
+  supported   Boolean                @default(false)
+  configured  Boolean                @default(false)
+  operational Boolean                @default(false)
+  source      String
+  evidence    Json                   @default("{}")
+  checkedAt   DateTime               @default(now())
+  lastError   String?
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  tenant      Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  device      NetworkDevice          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, capability])
+  @@index([tenantId, capability, status])
+}
+
+model DeviceActivationCheck {
+  id            String                @id @default(cuid())
+  tenantId      String
+  deviceId      String
+  checkKey      String
+  title         String
+  status        ActivationCheckStatus
+  details       String
+  actionPath    String?
+  evidence      Json                  @default("{}")
+  checkedAt     DateTime              @default(now())
+  confirmedById String?
+  confirmedAt   DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  device        NetworkDevice         @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, checkKey])
+  @@index([tenantId, status, checkedAt])
+}
+
+model CaptivePortalTemplate {
+  id                  String                         @id @default(cuid())
+  tenantId            String
+  deviceId            String?
+  name                String
+  hotspotServerName   String?
+  config              Json
+  activeVersionNumber Int?
+  createdById         String
+  createdAt           DateTime                       @default(now())
+  updatedAt           DateTime                       @updatedAt
+  tenant              Tenant                         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  device              NetworkDevice?                 @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  versions            CaptivePortalTemplateVersion[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId, deviceId])
+}
+
+model CaptivePortalTemplateVersion {
+  id          String                      @id @default(cuid())
+  tenantId    String
+  templateId  String
+  version     Int
+  status      PortalTemplateVersionStatus @default(DRAFT)
+  config      Json
+  files       Json
+  checksum    String
+  validation  Json                        @default("{}")
+  createdById String
+  deployedAt  DateTime?
+  deployment  Json?
+  createdAt   DateTime                    @default(now())
+  tenant      Tenant                      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  template    CaptivePortalTemplate       @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, version])
+  @@index([tenantId, status, createdAt])
+}
+
+model Router {
+  id                      String                  @id @default(cuid())
+  tenantId                String
+  siteId                  String
+  deviceId                String?                 @unique
+  controllerId            String?
+  parentDeviceId          String?
+  uplinkPort              String?
+  name                    String                  @default("Water Well 8 — Main Sector")
+  manufacturer            DeviceVendor            @default(MIKROTIK)
+  vendorType              DeviceVendor            @default(MIKROTIK)
+  deviceRole              DeviceRole              @default(GATEWAY_COMPOSITE)
+  capabilities            DeviceCapability[]      @default([HOTSPOT_GATEWAY, WIRELESS_RADIO, SECTOR_MONITOR, DHCP_ARP, CHANGE_PLANS])
+  adoptionStatus          AdoptionStatus          @default(ADOPTED)
+  macAddress              String?
+  managementIp            String?
+  snmpVersion             String?
+  encryptedSnmpAuth       String?
+  baseUrl                 String
+  apiUsername             String                  @default("billing-service")
+  encryptedPassword       String?
+  encryptedCaPem          String?
+  tlsFingerprint          String?
+  allowSelfSigned         Boolean                 @default(false)
+  status                  RouterStatus            @default(PENDING)
+  identity                String?
+  firmwareVersion         String?
+  model                   String?
+  serialNumber            String?
+  uptimeSeconds           BigInt?
+  cpuLoadPercent          Int?
+  freeMemoryBytes         BigInt?
+  temperatureC            Float?
+  lastSeenAt              DateTime?
+  lastError               String?
+  hotspotServerName       String?
+  hotspotProfileName      String?
+  hotspotPortalHostname   String?
+  hotspotLoginUrl         String?
+  hotspotStatusUrl        String?
+  hotspotLogoutUrl        String?
+  hotspotSslCertificate   String?
+  hotspotPortalVerifiedAt DateTime?
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+  tenant                  Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                    Site                    @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  device                  NetworkDevice?          @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  controller              NetworkController?      @relation(fields: [controllerId], references: [id], onDelete: SetNull)
+  parentRouter            Router?                 @relation("RouterHierarchy", fields: [parentDeviceId], references: [id], onDelete: SetNull)
+  childRouters            Router[]                @relation("RouterHierarchy")
+  interfaces              RouterInterface[]
+  snapshots               RouterSnapshot[]
+  backups                 RouterBackup[]
+  changePlans             RouterChangePlan[]
+  vouchers                Voucher[]
+  hotspotSessions         HotspotSession[]
+  usageSnapshots          UsageSnapshot[]
+  onboardings             RouterOnboarding[]
+  radiusNas               RadiusNas[]
+  pppoeAccounts           PppoeAccount[]
+  cpeAdoptionCandidates   CpeAdoptionCandidate[]
+  credentials             RouterCredential[]
+  metricSamples           RouterMetricSample[]
+  outageIncidents         OutageIncident[]
+  outageMonitorState      OutageMonitorState?
+  compensationOperations  CompensationOperation[]
+
+  @@index([tenantId, siteId])
+  @@index([tenantId, status])
+  @@index([tenantId, deviceRole])
+  @@index([controllerId])
+}
+
+model RouterInterface {
+  id         String   @id @default(cuid())
+  tenantId   String
+  routerId   String
+  routerOsId String
+  name       String
+  type       String
+  macAddress String?
+  running    Boolean  @default(false)
+  disabled   Boolean  @default(false)
+  rxBytes    BigInt   @default(0)
+  txBytes    BigInt   @default(0)
+  ssid       String?
+  band       String?
+  channel    String?
+  signalDbm  Int?
+  raw        Json
+  observedAt DateTime @default(now())
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router     Router   @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@unique([routerId, routerOsId])
+  @@index([tenantId, routerId, name])
+}
+
+model RouterSnapshot {
+  id          String   @id @default(cuid())
+  tenantId    String
+  routerId    String
+  kind        String
+  data        Json
+  checksum    String
+  collectedAt DateTime @default(now())
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router      Router   @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, routerId, collectedAt])
+}
+
+model RouterBackup {
+  id             String    @id @default(cuid())
+  tenantId       String
+  routerId       String
+  routerFilename String
+  checksum       String?
+  createdById    String?
+  verifiedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router         Router    @relation(fields: [routerId], references: [id], onDelete: Cascade)
+  createdBy      Admin?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+}
+
+model RouterChangePlan {
+  id              String             @id @default(cuid())
+  tenantId        String
+  routerId        String
+  title           String
+  summary         String
+  status          ChangePlanStatus   @default(DRAFT)
+  riskLevel       String
+  requiresBackup  Boolean            @default(true)
+  alternateAccess String?
+  approvedById    String?
+  approvedAt      DateTime?
+  appliedAt       DateTime?
+  error           String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  tenant          Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router          Router             @relation(fields: [routerId], references: [id], onDelete: Cascade)
+  approvedBy      Admin?             @relation(fields: [approvedById], references: [id], onDelete: SetNull)
+  items           RouterChangeItem[]
+
+  @@index([tenantId, routerId, status])
+}
+
+model RouterChangeItem {
+  id           String           @id @default(cuid())
+  tenantId     String
+  changePlanId String
+  position     Int
+  resource     String
+  action       String
+  currentData  Json?
+  desiredData  Json
+  command      Json
+  rollback     Json?
+  destructive  Boolean          @default(false)
+  tenant       Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  changePlan   RouterChangePlan @relation(fields: [changePlanId], references: [id], onDelete: Cascade)
+
+  @@unique([changePlanId, position])
+}
+
+model RouterOnboarding {
+  id                   String                   @id @default(cuid())
+  tenantId             String
+  siteId               String
+  routerId             String
+  connectorId          String?
+  createdById          String
+  method               OnboardingMethod
+  serviceIntent        RouterServiceIntent
+  managementMethod     String                   @default("HTTPS_REST")
+  managementAddress    String
+  authorizedSourceCidr String
+  reportedRouterOs     String?
+  minimumRouterOs      String
+  securityBaseline     String
+  status               OnboardingStatus         @default(DRAFT)
+  preflight            Json
+  recoveryInstructions String
+  verifiedAt           DateTime?
+  lastError            String?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  tenant               Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                 Site                     @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  router               Router                   @relation(fields: [routerId], references: [id], onDelete: Cascade)
+  connector            SiteConnector?           @relation(fields: [connectorId], references: [id], onDelete: SetNull)
+  createdBy            Admin                    @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  scripts              RouterOnboardingScript[]
+
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, siteId])
+}
+
+model RouterOnboardingScript {
+  id              String           @id @default(cuid())
+  tenantId        String
+  onboardingId    String
+  version         Int
+  checksum        String
+  encryptedScript String
+  changePreview   Json
+  downloadedAt    DateTime?
+  confirmedAt     DateTime?
+  createdAt       DateTime         @default(now())
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  onboarding      RouterOnboarding @relation(fields: [onboardingId], references: [id], onDelete: Cascade)
+
+  @@unique([onboardingId, version])
+  @@index([tenantId, createdAt])
+}
+
+model RouterCredential {
+  id                String                  @id @default(cuid())
+  tenantId          String
+  routerId          String
+  purpose           RouterCredentialPurpose
+  username          String
+  encryptedPassword String
+  encryptedCaPem    String?
+  certificatePin    String?
+  active            Boolean                 @default(true)
+  rotatedAt         DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  tenant            Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router            Router                  @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@unique([routerId, purpose])
+  @@index([tenantId, purpose, active])
+}
+
+model Customer {
+  id                 String             @id @default(cuid())
+  tenantId           String
+  siteId             String?
+  firstName          String
+  lastName           String
+  residentialAddress String
+  email              String
+  phone              String
+  passwordHash       String
+  status             CustomerStatus     @default(ACTIVE)
+  notes              String?
+  privacyConsentAt   DateTime           @default(now())
+  marketingConsent   Boolean            @default(false)
+  lastLoginAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  tenant             Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site               Site?              @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  sessions           CustomerSession[]
+  orders             Order[]
+  vouchers           Voucher[]
+  subscriptions      Subscription[]
+  trials             TrialAccount[]
+  cpeDevices         CpeDevice[]
+  pppoeAccounts      PppoeAccount[]
+  compensationItems  CompensationItem[]
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, phone])
+  @@index([tenantId, lastName, firstName])
+  @@index([tenantId, siteId])
+}
+
+model CustomerSession {
+  id         String   @id @default(cuid())
+  tenantId   String
+  customerId String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  ipHash     String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, customerId, expiresAt])
+}
+
+model Plan {
+  id                  String               @id @default(cuid())
+  tenantId            String
+  siteId              String?
+  slug                String
+  serviceType         ServiceType          @default(HOTSPOT)
+  name                String
+  description         String
+  priceKobo           Int
+  validityDays        Int                  @default(1)
+  durationValue       Int                  @default(1)
+  durationUnit        PlanDurationUnit     @default(DAYS)
+  validitySeconds     Int                  @default(86400)
+  timeLimitType       PlanTimeLimitType    @default(ELAPSED_VALIDITY)
+  activationPolicy    PlanActivationPolicy @default(FIRST_LOGIN)
+  category            PlanCategory         @default(DAILY)
+  dataBytes           BigInt
+  downloadKbps        Int
+  uploadKbps          Int
+  simultaneousDevices Int
+  trialMinutes        Int                  @default(0)
+  routerProfileName   String
+  active              Boolean              @default(true)
+  isPublished         Boolean              @default(true)
+  displayPriority     Int                  @default(0)
+  isFeatured          Boolean              @default(false)
+  notes               String?
+  promoStartAt        DateTime?
+  promoEndAt          DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                Site?                @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  orders              Order[]
+  vouchers            Voucher[]
+  subscriptions       Subscription[]
+  voucherBatches      VoucherBatch[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId, serviceType, active])
+  @@index([tenantId, category, isPublished])
+}
+
+model Order {
+  id            String               @id @default(cuid())
+  tenantId      String
+  reference     String               @unique
+  customerId    String
+  planId        String
+  amountKobo    Int
+  currency      String               @default("NGN")
+  status        OrderStatus          @default(PENDING_PAYMENT)
+  renewalOfId   String?
+  fulfilledAt   DateTime?
+  failureReason String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer      Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  plan          Plan                 @relation(fields: [planId], references: [id], onDelete: Restrict)
+  renewalOf     Subscription?        @relation("RenewalOrders", fields: [renewalOfId], references: [id], onDelete: SetNull)
+  payments      Payment[]
+  voucher       Voucher?
+  jobs          Job[]
+  renewalRecord SubscriptionRenewal?
+
+  @@index([tenantId, customerId, createdAt])
+  @@index([tenantId, status, createdAt])
+}
+
+model Payment {
+  id                   String                   @id @default(cuid())
+  tenantId             String
+  merchantCredentialId String?
+  orderId              String
+  provider             String                   @default("PAYSTACK")
+  providerReference    String                   @unique
+  providerId           String?
+  status               PaymentStatus            @default(INITIALIZED)
+  amountKobo           Int
+  currency             String                   @default("NGN")
+  channel              String?
+  paidAt               DateTime?
+  verifiedAt           DateTime?
+  rawVerification      Json?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  tenant               Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  merchantCredential   TenantPaymentCredential? @relation(fields: [merchantCredentialId], references: [id], onDelete: Restrict)
+  order                Order                    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, orderId, status])
+  @@index([merchantCredentialId])
+}
+
+model PaystackEvent {
+  id          String    @id @default(cuid())
+  tenantId    String
+  eventKey    String    @unique
+  eventType   String
+  reference   String?
+  signature   String
+  payload     Json
+  processedAt DateTime?
+  error       String?
+  receivedAt  DateTime  @default(now())
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, reference])
+}
+
+model Voucher {
+  id                      String             @id @default(cuid())
+  tenantId                String
+  orderId                 String             @unique
+  batchId                 String?
+  customerId              String
+  planId                  String
+  routerId                String
+  username                String
+  encryptedPassword       String
+  status                  VoucherStatus      @default(PENDING)
+  routerUserId            String?
+  provisionIdempotencyKey String             @unique
+  provisionedAt           DateTime?
+  lastError               String?
+  revokedAt               DateTime?
+  revocationReason        String?
+  activatedAt             DateTime?
+  uptimeLimitSeconds      Int?
+  notes                   String?
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+  tenant                  Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order                   Order              @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  batch                   VoucherBatch?      @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  customer                Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  plan                    Plan               @relation(fields: [planId], references: [id], onDelete: Restrict)
+  router                  Router             @relation(fields: [routerId], references: [id], onDelete: Restrict)
+  subscription            Subscription?
+  emailDeliveries         EmailDelivery[]
+  whatsAppDeliveries      WhatsAppDelivery[]
+  smsDeliveries           SmsDelivery[]
+  compensationItems       CompensationItem[]
+
+  @@unique([tenantId, username])
+  @@index([tenantId, status])
+  @@index([batchId])
+}
+
+model Subscription {
+  id                  String                @id @default(cuid())
+  tenantId            String
+  serviceType         ServiceType           @default(HOTSPOT)
+  customerId          String
+  planId              String
+  voucherId           String                @unique
+  status              SubscriptionStatus    @default(PENDING)
+  startsAt            DateTime
+  expiresAt           DateTime
+  quotaBytes          BigInt
+  usedBytes           BigInt                @default(0)
+  downloadKbps        Int
+  uploadKbps          Int
+  simultaneousDevices Int
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  tenant              Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer            Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  plan                Plan                  @relation(fields: [planId], references: [id], onDelete: Restrict)
+  voucher             Voucher               @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  renewalOrders       Order[]               @relation("RenewalOrders")
+  renewals            SubscriptionRenewal[]
+  hotspotSessions     HotspotSession[]
+  usageSnapshots      UsageSnapshot[]
+  pppoeAccount        PppoeAccount?
+  compensationItems   CompensationItem[]
+
+  @@index([tenantId, serviceType, status, expiresAt])
+  @@index([tenantId, customerId, createdAt])
+}
+
+model SubscriptionRenewal {
+  id                 String       @id @default(cuid())
+  tenantId           String
+  subscriptionId     String
+  orderId            String       @unique
+  previousExpiresAt  DateTime
+  newExpiresAt       DateTime
+  previousQuotaBytes BigInt
+  addedQuotaBytes    BigInt
+  createdAt          DateTime     @default(now())
+  tenant             Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subscription       Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  order              Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, subscriptionId, createdAt])
+}
+
+model HotspotSession {
+  id                     String        @id @default(cuid())
+  tenantId               String
+  routerId               String
+  subscriptionId         String?
+  routerOsId             String
+  username               String
+  loginBy                String?
+  serverName             String?
+  macAddress             String?
+  ipAddress              String?
+  sessionTimeLeftSeconds Int?
+  startedAt              DateTime
+  endedAt                DateTime?
+  sessionSeconds         Int           @default(0)
+  bytesIn                BigInt        @default(0)
+  bytesOut               BigInt        @default(0)
+  active                 Boolean       @default(true)
+  observedAt             DateTime      @default(now())
+  tenant                 Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router                 Router        @relation(fields: [routerId], references: [id], onDelete: Cascade)
+  subscription           Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([routerId, routerOsId])
+  @@index([tenantId, username, active])
+}
+
+model UsageSnapshot {
+  id             String        @id @default(cuid())
+  tenantId       String
+  routerId       String
+  subscriptionId String?
+  bytesUsed      BigInt
+  activeSessions Int
+  capturedAt     DateTime      @default(now())
+  tenant         Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router         Router        @relation(fields: [routerId], references: [id], onDelete: Cascade)
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, subscriptionId, capturedAt])
+  @@index([tenantId, routerId, capturedAt])
+}
+
+model TrialAccount {
+  id          String      @id @default(cuid())
+  tenantId    String
+  customerId  String?
+  fingerprint String
+  macAddress  String?
+  username    String?
+  status      TrialStatus @default(ELIGIBLE)
+  startedAt   DateTime?
+  expiresAt   DateTime?
+  convertedAt DateTime?
+  createdAt   DateTime    @default(now())
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer    Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, username])
+  @@index([tenantId, fingerprint, status])
+  @@index([tenantId, macAddress, status])
+}
+
+model Admin {
+  id                     String                  @id @default(cuid())
+  name                   String
+  email                  String                  @unique
+  passwordHash           String
+  platformRole           PlatformRole?
+  active                 Boolean                 @default(true)
+  lastLoginAt            DateTime?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  sessions               AdminSession[]
+  memberships            TenantMembership[]
+  audits                 AuditLog[]
+  backups                RouterBackup[]
+  approvals              RouterChangePlan[]
+  onboardings            RouterOnboarding[]
+  voucherBatches         VoucherBatch[]
+  createdOutages         OutageIncident[]        @relation("OutageCreatedBy")
+  approvedOutages        OutageIncident[]        @relation("OutageApprovedBy")
+  initiatedCompensations CompensationOperation[] @relation("CompensationInitiatedBy")
+  approvedCompensations  CompensationOperation[] @relation("CompensationApprovedBy")
+  createdRfInstallations RfInstallation[]        @relation("RfInstallationCreatedBy")
+  rfInstallationHistory  RfInstallationHistory[] @relation("RfHistoryCreatedBy")
+  rfSurveyMeasurements   RfSurveyMeasurement[]   @relation("RfSurveyCreatedBy")
+  rfLandmarks            RfLandmark[]            @relation("RfLandmarkCreatedBy")
+  rfObstructions         RfObstruction[]         @relation("RfObstructionCreatedBy")
+}
+
+model AdminSession {
+  id        String   @id @default(cuid())
+  adminId   String
+  tenantId  String?
+  tokenHash String   @unique
+  expiresAt DateTime
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, adminId, expiresAt])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  tenantId     String?
+  adminId      String?
+  customerId   String?
+  actorType    String
+  action       String
+  resourceType String
+  resourceId   String?
+  ipHash       String?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  tenant       Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  admin        Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, resourceType, resourceId])
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  tenantId  String
+  key       String
+  value     Json
+  secret    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, key])
+  @@index([tenantId])
+}
+
+model OutageIncident {
+  id                      String                  @id @default(cuid())
+  tenantId                String
+  siteId                  String
+  routerId                String?
+  hotspotServerName       String?
+  category                OutageCategory
+  classification          OutageClassification    @default(UNKNOWN)
+  status                  OutageStatus            @default(DRAFT)
+  confidence              OutageConfidence        @default(LOW)
+  startedAt               DateTime
+  restoredAt              DateTime?
+  durationSeconds         Int?
+  adjustedDurationSeconds Int?
+  estimatedStart          Boolean                 @default(false)
+  estimatedEnd            Boolean                 @default(false)
+  reason                  String
+  evidenceSource          String
+  evidence                Json                    @default("{}")
+  internalNotes           String?
+  createdById             String?
+  approvedById            String?
+  approvedAt              DateTime?
+  verifiedAt              DateTime?
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @updatedAt
+  tenant                  Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                    Site                    @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  router                  Router?                 @relation(fields: [routerId], references: [id], onDelete: SetNull)
+  createdBy               Admin?                  @relation("OutageCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedBy              Admin?                  @relation("OutageApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  compensationOperations  CompensationOperation[]
+  compensationItems       CompensationItem[]
+
+  @@index([tenantId, siteId, startedAt])
+  @@index([tenantId, status, startedAt])
+  @@index([routerId, status])
+}
+
+model OutageMonitorState {
+  id                        String    @id @default(cuid())
+  tenantId                  String
+  routerId                  String    @unique
+  consecutiveFailures       Int       @default(0)
+  consecutiveSuccesses      Int       @default(0)
+  firstFailureAt            DateTime?
+  lastFailureAt             DateTime?
+  lastSuccessAt             DateTime?
+  lastObservedUptimeSeconds BigInt?
+  openOutageId              String?
+  lastFailure               String?
+  updatedAt                 DateTime  @updatedAt
+  tenant                    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router                    Router    @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, consecutiveFailures])
+}
+
+model CompensationOperation {
+  id                 String             @id @default(cuid())
+  tenantId           String
+  outageId           String?
+  siteId             String
+  routerId           String?
+  source             CompensationSource
+  status             CompensationStatus @default(DRAFT)
+  reason             String
+  selectionScope     Json
+  totalCreditSeconds Int                @default(0)
+  idempotencyKey     String
+  initiatedById      String?
+  approvedById       String?
+  approvedAt         DateTime?
+  appliedAt          DateTime?
+  cancelledAt        DateTime?
+  lastError          String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  tenant             Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outage             OutageIncident?    @relation(fields: [outageId], references: [id], onDelete: SetNull)
+  site               Site               @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  router             Router?            @relation(fields: [routerId], references: [id], onDelete: SetNull)
+  initiatedBy        Admin?             @relation("CompensationInitiatedBy", fields: [initiatedById], references: [id], onDelete: SetNull)
+  approvedBy         Admin?             @relation("CompensationApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  items              CompensationItem[]
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, outageId])
+}
+
+model CompensationItem {
+  id                         String                @id @default(cuid())
+  tenantId                   String
+  operationId                String
+  outageId                   String?
+  customerId                 String
+  subscriptionId             String
+  voucherId                  String
+  status                     CompensationStatus    @default(DRAFT)
+  entitlementModel           String
+  creditSeconds              Int
+  originalExpiresAt          DateTime?
+  proposedExpiresAt          DateTime?
+  originalUptimeLimitSeconds Int?
+  proposedUptimeLimitSeconds Int?
+  existingUptimeSeconds      Int?
+  routerAction               Json
+  verification               Json?
+  notificationStatus         String                @default("PENDING")
+  notificationError          String?
+  lastError                  String?
+  idempotencyKey             String                @unique
+  appliedAt                  DateTime?
+  createdAt                  DateTime              @default(now())
+  updatedAt                  DateTime              @updatedAt
+  tenant                     Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  operation                  CompensationOperation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  outage                     OutageIncident?       @relation(fields: [outageId], references: [id], onDelete: SetNull)
+  customer                   Customer              @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  subscription               Subscription          @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  voucher                    Voucher               @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+
+  @@unique([operationId, subscriptionId])
+  @@index([tenantId, customerId, createdAt])
+  @@index([tenantId, status, createdAt])
+  @@index([outageId, subscriptionId])
+}
+
+model Job {
+  id          String         @id @default(cuid())
+  tenantId    String
+  connectorId String?
+  type        JobType
+  status      JobStatus      @default(PENDING)
+  orderId     String?
+  uniqueKey   String?
+  payload     Json
+  attempts    Int            @default(0)
+  maxAttempts Int            @default(12)
+  runAt       DateTime       @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  connector   SiteConnector? @relation(fields: [connectorId], references: [id], onDelete: SetNull)
+  order       Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, uniqueKey])
+  @@index([tenantId, status, runAt])
+  @@index([tenantId, lockedAt])
+}
+
+model TenantPaymentCredential {
+  id                   String    @id @default(cuid())
+  tenantId             String
+  provider             String    @default("PAYSTACK")
+  mode                 String    @default("test")
+  encryptedSecretKey   String
+  publicKey            String?
+  webhookSecretVersion Int       @default(1)
+  active               Boolean   @default(true)
+  healthStatus         String    @default("NOT_TESTED")
+  lastValidatedAt      DateTime?
+  lastWebhookAt        DateTime?
+  lastError            String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  tenant               Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  payments             Payment[]
+
+  @@unique([tenantId, provider, mode, webhookSecretVersion], map: "TenantPayCredential_tenant_provider_mode_version_key")
+  @@index([tenantId, provider, active, updatedAt])
+}
+
+model TenantEmailCredential {
+  id                String    @id @default(cuid())
+  tenantId          String    @unique
+  enabled           Boolean   @default(false)
+  host              String
+  port              Int
+  security          String    @default("STARTTLS")
+  senderEmail       String
+  senderName        String
+  username          String?
+  encryptedPassword String?
+  sendCredentials   Boolean   @default(true)
+  healthStatus      String    @default("NOT_TESTED")
+  lastValidatedAt   DateTime?
+  lastError         String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model EmailDelivery {
+  id                String              @id @default(cuid())
+  tenantId          String
+  voucherId         String
+  recipient         String
+  subject           String
+  uniqueKey         String
+  status            EmailDeliveryStatus @default(PENDING)
+  providerMessageId String?
+  lastError         String?
+  sentAt            DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  voucher           Voucher             @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, uniqueKey])
+  @@index([tenantId, status, createdAt])
+  @@index([voucherId, createdAt])
+}
+
+model WhatsAppDelivery {
+  id                String                 @id @default(cuid())
+  tenantId          String
+  voucherId         String
+  recipient         String
+  uniqueKey         String
+  status            WhatsAppDeliveryStatus @default(PENDING)
+  providerMessageId String?
+  lastError         String?
+  sentAt            DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  tenant            Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  voucher           Voucher                @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, uniqueKey])
+  @@index([tenantId, status, createdAt])
+  @@index([voucherId, createdAt])
+}
+
+model SmsDelivery {
+  id                String            @id @default(cuid())
+  tenantId          String
+  voucherId         String
+  recipient         String
+  uniqueKey         String
+  status            SmsDeliveryStatus @default(PENDING)
+  provider          String?
+  providerMessageId String?
+  lastError         String?
+  sentAt            DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  tenant            Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  voucher           Voucher           @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, uniqueKey])
+  @@index([tenantId, status, createdAt])
+  @@index([voucherId, createdAt])
+}
+
+model NotificationProviderConfig {
+  id              String               @id @default(cuid())
+  tenantId        String
+  channel         NotificationChannel
+  provider        NotificationProvider
+  isActive        Boolean              @default(true)
+  isDefault       Boolean              @default(false)
+  encryptedConfig String
+  lastTestedAt    DateTime?
+  lastError       String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  tenant          Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, channel, provider])
+  @@index([tenantId, channel, isActive, isDefault])
+}
+
+model RouterMetricSample {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  routerId            String
+  cpuLoadPercent      Int?
+  totalMemoryBytes    BigInt?
+  freeMemoryBytes     BigInt?
+  totalStorageBytes   BigInt?
+  freeStorageBytes    BigInt?
+  uptimeSeconds       BigInt?
+  temperatureC        Float?
+  supplyVoltage       Float?
+  rxBytes             BigInt   @default(0)
+  txBytes             BigInt   @default(0)
+  wirelessClientCount Int      @default(0)
+  apiLatencyMs        Int?
+  radioMetrics        Json     @default("[]")
+  clientMetrics       Json     @default("[]")
+  healthMetrics       Json     @default("{}")
+  capturedAt          DateTime @default(now())
+  tenant              Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  router              Router   @relation(fields: [routerId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, routerId, capturedAt])
+}
+
+model DeviceTelemetrySample {
+  id               String        @id @default(cuid())
+  tenantId         String
+  deviceId         String
+  source           String        @default("SNMP")
+  reachable        Boolean       @default(true)
+  latencyMs        Int?
+  sysName          String?
+  sysDescr         String?
+  uptimeSeconds    BigInt?
+  connectedClients Int?
+  interfaceMetrics Json          @default("[]")
+  wirelessMetrics  Json          @default("{}")
+  rawMetrics       Json          @default("{}")
+  lastError        String?
+  capturedAt       DateTime      @default(now())
+  tenant           Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  device           NetworkDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, deviceId, capturedAt])
+  @@index([tenantId, capturedAt])
+}
+
+model SaasPlan {
+  id                  String             @id @default(cuid())
+  code                String             @unique
+  name                String
+  priceKobo           Int
+  billingInterval     String             @default("MONTHLY")
+  featureEntitlements Json               @default("{}")
+  usageLimits         Json               @default("{}")
+  active              Boolean            @default(true)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  subscriptions       SaasSubscription[]
+}
+
+model SaasSubscription {
+  id                 String                 @id @default(cuid())
+  tenantId           String
+  saasPlanId         String
+  status             SaasSubscriptionStatus @default(TRIAL)
+  trialEndsAt        DateTime?
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelledAt        DateTime?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  tenant             Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  plan               SaasPlan               @relation(fields: [saasPlanId], references: [id], onDelete: Restrict)
+  invoices           SaasInvoice[]
+
+  @@index([tenantId, status])
+}
+
+model SaasInvoice {
+  id             String            @id @default(cuid())
+  tenantId       String
+  subscriptionId String
+  number         String            @unique
+  status         SaasInvoiceStatus @default(DRAFT)
+  amountKobo     Int
+  currency       String            @default("NGN")
+  periodStart    DateTime
+  periodEnd      DateTime
+  dueAt          DateTime
+  paidAt         DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  tenant         Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  subscription   SaasSubscription  @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  payments       SaasPayment[]
+
+  @@index([tenantId, status, dueAt])
+}
+
+model SaasPayment {
+  id                String        @id @default(cuid())
+  tenantId          String
+  invoiceId         String
+  provider          String        @default("PAYSTACK")
+  providerReference String        @unique
+  status            PaymentStatus @default(INITIALIZED)
+  amountKobo        Int
+  currency          String        @default("NGN")
+  paidAt            DateTime?
+  rawVerification   Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  tenant            Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  invoice           SaasInvoice   @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, invoiceId, status])
+}
+
+model RadiusNas {
+  id              String         @id @default(cuid())
+  tenantId        String
+  siteId          String
+  routerId        String?
+  name            String
+  nasIdentifier   String
+  ipAddress       String
+  encryptedSecret String
+  coaPort         Int            @default(3799)
+  accountingPort  Int            @default(1813)
+  active          Boolean        @default(true)
+  lastSeenAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  tenant          Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site            Site           @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  router          Router?        @relation(fields: [routerId], references: [id], onDelete: SetNull)
+  accounts        PppoeAccount[]
+
+  @@unique([tenantId, nasIdentifier])
+  @@index([tenantId, siteId])
+}
+
+model PppoeAccount {
+  id                String             @id @default(cuid())
+  tenantId          String
+  siteId            String?
+  routerId          String?
+  customerId        String?
+  subscriptionId    String?            @unique
+  cpeDeviceId       String?
+  radiusNasId       String?
+  username          String
+  encryptedPassword String
+  profile           String?
+  callerIdMac       String?
+  staticIp          String?
+  framedIpAddress   String?
+  framedIpv6Prefix  String?
+  simultaneousUse   Int                @default(1)
+  status            SubscriptionStatus @default(PENDING)
+  lastSeenAt        DateTime?
+  lastRxBytes       BigInt             @default(0)
+  lastTxBytes       BigInt             @default(0)
+  lastAccountingAt  DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site              Site?              @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  router            Router?            @relation(fields: [routerId], references: [id], onDelete: SetNull)
+  customer          Customer?          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  subscription      Subscription?      @relation(fields: [subscriptionId], references: [id], onDelete: Restrict)
+  cpeDevice         NetworkDevice?     @relation("PppoeCpeDevice", fields: [cpeDeviceId], references: [id], onDelete: SetNull)
+  radiusNas         RadiusNas?         @relation(fields: [radiusNasId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, username])
+  @@unique([routerId, username])
+  @@index([tenantId, status])
+  @@index([tenantId, siteId])
+  @@index([cpeDeviceId])
+}
+
+model CpeAdoptionCandidate {
+  id               String             @id @default(cuid())
+  tenantId         String
+  siteId           String
+  sourceRouterId   String?
+  adoptedDeviceId  String?
+  discoverySource  CpeDiscoverySource
+  macAddress       String
+  ipAddress        String?
+  detectedVendor   String?
+  hostname         String?
+  ingressInterface String?
+  pppoeUsername    String?
+  signalDbm        Int?
+  rawMetadata      Json               @default("{}")
+  status           AdoptionStatus     @default(DISCOVERED)
+  firstSeenAt      DateTime           @default(now())
+  lastSeenAt       DateTime           @default(now())
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  tenant           Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site             Site               @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  sourceRouter     Router?            @relation(fields: [sourceRouterId], references: [id], onDelete: SetNull)
+  adoptedDevice    NetworkDevice?     @relation("CandidateAdoptedDevice", fields: [adoptedDeviceId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, siteId, macAddress])
+  @@index([tenantId, status, lastSeenAt])
+  @@index([tenantId, discoverySource])
+}
+
+model CpeDevice {
+  id              String            @id @default(cuid())
+  tenantId        String
+  siteId          String
+  networkDeviceId String            @unique
+  customerId      String?
+  adoptionMethod  CpeAdoptionMethod
+  provisioningId  String?
+  online          Boolean           @default(false)
+  lastContactAt   DateTime?
+  wanIp           String?
+  signalMetrics   Json?
+  configVersion   String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site            Site              @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  networkDevice   NetworkDevice     @relation(fields: [networkDeviceId], references: [id], onDelete: Cascade)
+  customer        Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  adoptions       CpeAdoption[]
+
+  @@index([tenantId, siteId, online])
+}
+
+model CpeAdoption {
+  id                    String            @id @default(cuid())
+  tenantId              String
+  siteId                String
+  cpeDeviceId           String?
+  method                CpeAdoptionMethod
+  status                AdoptionStatus    @default(PENDING)
+  ownershipVerifiedAt   DateTime?
+  supportedCapabilities Json              @default("[]")
+  reviewedTemplate      Json?
+  lastError             String?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  tenant                Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                  Site              @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  cpeDevice             CpeDevice?        @relation(fields: [cpeDeviceId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status, createdAt])
+}
+
+model RfInstallation {
+  id                String                  @id @default(cuid())
+  tenantId          String
+  siteId            String
+  deviceId          String
+  name              String
+  antennaType       String                  @default("SECTOR")
+  latitude          Decimal                 @db.Decimal(10, 7)
+  longitude         Decimal                 @db.Decimal(10, 7)
+  locationAccuracyM Float?
+  locationSource    String                  @default("MANUAL")
+  bearingDeg        Float                   @default(0)
+  downtiltDeg       Float                   @default(0)
+  heightM           Float?
+  positionConfirmed Boolean                 @default(false)
+  modelConfidence   String                  @default("LOW")
+  lastCalibratedAt  DateTime?
+  createdById       String
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  tenant            Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site              Site                    @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  device            NetworkDevice           @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  createdBy         Admin                   @relation("RfInstallationCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  bands             RfBandProfile[]
+  obstructions      RfObstruction[]
+  surveys           RfSurveyMeasurement[]
+  history           RfInstallationHistory[]
+
+  @@unique([tenantId, deviceId, name])
+  @@index([tenantId, siteId, updatedAt])
+  @@index([tenantId, deviceId])
+}
+
+model RfBandProfile {
+  id                  String         @id @default(cuid())
+  tenantId            String
+  installationId      String
+  band                String
+  interfaceName       String
+  ssid                String
+  antennaGainDbi      Float
+  beamwidthDeg        Float          @default(120)
+  strongRangeM        Float
+  marginalRangeM      Float
+  clientTransmitDbm   Float          @default(15)
+  pathLossExponent    Float          @default(2.7)
+  systemLossDb        Float          @default(3)
+  manufacturerPattern Json           @default("{}")
+  activeForPlanning   Boolean        @default(true)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  tenant              Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation        RfInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+
+  @@unique([installationId, interfaceName])
+  @@index([tenantId, band])
+}
+
+model RfLandmark {
+  id          String   @id @default(cuid())
+  tenantId    String
+  siteId      String
+  name        String
+  category    String   @default("LANDMARK")
+  latitude    Decimal  @db.Decimal(10, 7)
+  longitude   Decimal  @db.Decimal(10, 7)
+  verified    Boolean  @default(false)
+  notes       String?
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site        Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  createdBy   Admin    @relation("RfLandmarkCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, siteId, name])
+  @@index([tenantId, siteId])
+}
+
+model RfObstruction {
+  id              String          @id @default(cuid())
+  tenantId        String
+  siteId          String
+  installationId  String?
+  name            String
+  obstructionType String
+  geometry        Json
+  heightM         Float?
+  verified        Boolean         @default(false)
+  notes           String?
+  createdById     String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site            Site            @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  installation    RfInstallation? @relation(fields: [installationId], references: [id], onDelete: SetNull)
+  createdBy       Admin           @relation("RfObstructionCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, siteId])
+  @@index([installationId])
+}
+
+model RfSurveyMeasurement {
+  id                  String         @id @default(cuid())
+  tenantId            String
+  siteId              String
+  installationId      String
+  band                String
+  interfaceName       String?
+  ssid                String?
+  latitude            Decimal        @db.Decimal(10, 7)
+  longitude           Decimal        @db.Decimal(10, 7)
+  locationAccuracyM   Float?
+  rssiDbm             Int?
+  downloadMbps        Float?
+  uploadMbps          Float?
+  latencyMs           Float?
+  packetLossPercent   Float?
+  captivePortalUsable Boolean?
+  obstacleNotes       String?
+  notes               String?
+  source              String         @default("ANDROID_BROWSER")
+  locationConsentAt   DateTime
+  measuredAt          DateTime       @default(now())
+  createdById         String
+  createdAt           DateTime       @default(now())
+  tenant              Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site                Site           @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  installation        RfInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  createdBy           Admin          @relation("RfSurveyCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, siteId, measuredAt])
+  @@index([installationId, band, measuredAt])
+}
+
+model RfInstallationHistory {
+  id             String         @id @default(cuid())
+  tenantId       String
+  installationId String
+  revision       Int
+  snapshot       Json
+  changeReason   String
+  createdById    String
+  createdAt      DateTime       @default(now())
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  installation   RfInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  createdBy      Admin          @relation("RfHistoryCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([installationId, revision])
+  @@index([tenantId, createdAt])
+}
+
+model VoucherBatch {
+  id          String    @id @default(cuid())
+  tenantId    String
+  siteId      String?
+  name        String
+  batchCode   String    @unique
+  quantity    Int
+  planId      String
+  createdById String
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  site        Site?     @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  plan        Plan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  createdBy   Admin     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  vouchers    Voucher[]
+
+  @@index([tenantId, createdAt])
+}
